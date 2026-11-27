@@ -4,6 +4,8 @@ import { localizeApiErrorPayload } from "@/lib/i18n/api-errors";
 import createIntlMiddleware from "next-intl/middleware";
 
 import { ACCESS_KEY_COOKIE, SESSION_REQUIRED_HEADER, verifySessionToken } from "@/lib/auth/session";
+import { ssoConfig } from "@/lib/auth/sso";
+import { ssoApiGate, ssoPageGate } from "@/lib/auth/sso-middleware";
 import { sanitizeReturnTo, stripBasePath, withBasePath } from "@/lib/base-path";
 import { routing } from "@/i18n/routing";
 import { maxUploadBytes } from "@/lib/upload-limit";
@@ -46,6 +48,9 @@ export async function middleware(request: NextRequest) {
         { status: 413 }
       );
     }
+    const sso = ssoConfig();
+    if (sso) return ssoApiGate(request, sso, appPathname);
+
     if (!accessKey) {
       return NextResponse.next();
     }
@@ -77,7 +82,11 @@ export async function middleware(request: NextRequest) {
   // Page routes: enforce auth first, then delegate to the i18n middleware for
   // locale negotiation and rewriting. With localePrefix "never" the locale is
   // never in the path, so appPathname is already the canonical route.
-  if (accessKey) {
+  const sso = ssoConfig();
+  if (sso) {
+    const gate = await ssoPageGate(request, sso, appPathname);
+    if (gate) return gate;
+  } else if (accessKey) {
     const isPublic = PUBLIC_PATTERNS.some((pattern) => appPathname.startsWith(pattern));
     const isLogin = appPathname === "/login";
 

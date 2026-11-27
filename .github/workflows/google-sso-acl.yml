@@ -1,0 +1,28 @@
+# Fork-only workflow for the google-sso-acl extension. Kept in its own file rather than
+# added to test.yml so upstream changes to that workflow merge without conflicts.
+name: google-sso-acl
+
+on:
+  pull_request:
+    paths:
+      - "hindsight-extensions/google-sso-acl/**"
+      - "hindsight-api-slim/hindsight_api/extensions/**"
+  push:
+    branches: [feature/google-sso-acl]
+    paths:
+      - "hindsight-extensions/google-sso-acl/**"
+      - "hindsight-api-slim/hindsight_api/extensions/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hindsight-extensions/google-sso-acl
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.11"
+      - run: uv sync
+      - run: uv run pytest tests -v

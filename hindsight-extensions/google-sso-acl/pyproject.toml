@@ -1,0 +1,30 @@
+# This file exists to run the tests, nothing else. The extension is not
+# published to PyPI and is not built into a wheel — it is shipped by copying
+# hindsight_ext_google_sso_acl/ into a derived image (see Dockerfile).
+[project]
+name = "hindsight-ext-google-sso-acl"
+version = "0"
+requires-python = ">=3.11"
+dependencies = [
+    # Test-time only: at runtime the server is the host process that imports the
+    # extension. The extension itself needs nothing the server does not already ship
+    # (aiohttp, asyncpg, fastapi, pydantic).
+    "hindsight-api-slim",
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+hindsight-api-slim = { path = "../../hindsight-api-slim", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120

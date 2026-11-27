@@ -21,7 +21,10 @@ export async function GET(request: Request) {
 
     const data = response.data as Record<string, unknown>;
     const features = (data.features ?? {}) as Record<string, boolean>;
-    features.access_key_auth = !!process.env.HINDSIGHT_CP_ACCESS_KEY;
+    // Also true under SSO: the flag only decides whether the UI shows a Logout button.
+    features.access_key_auth =
+      !!process.env.HINDSIGHT_CP_ACCESS_KEY || !!process.env.HINDSIGHT_CP_SSO_ISSUER;
+    features.sso = !!process.env.HINDSIGHT_CP_SSO_ISSUER;
     data.features = features;
 
     return NextResponse.json(data, { status: 200 });

@@ -70,6 +70,7 @@ import {
   ChevronDown,
   ChevronRight,
   LogOut,
+  UserRound,
   Copy,
   Globe,
   MoreHorizontal,
@@ -1042,6 +1043,12 @@ function BankSelectorInner({ kind = "memory", knowledgeBankId }: BankSelectorPro
                 ))}
               </DropdownMenuSubContent>
             </DropdownMenuSub>
+            {features?.sso && (
+              <DropdownMenuItem onClick={() => router.push("/account")}>
+                <UserRound className="h-4 w-4 mr-2" />
+                Account
+              </DropdownMenuItem>
+            )}
             {features?.access_key_auth && (
               <>
                 <DropdownMenuSeparator />
@@ -1083,6 +1090,17 @@ function BankSelectorInner({ kind = "memory", knowledgeBankId }: BankSelectorPro
 
           <LanguageSwitcher />
 
+          {features?.sso && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9"
+              title="Account"
+              onClick={() => router.push("/account")}
+            >
+              <UserRound className="h-5 w-5" />
+            </Button>
+          )}
           {features?.access_key_auth && (
             <>
               <div className="h-8 w-px bg-border" />

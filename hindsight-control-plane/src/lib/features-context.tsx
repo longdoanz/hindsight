@@ -10,6 +10,8 @@ interface Features {
   bank_config_api: boolean;
   bank_llm_health: boolean;
   access_key_auth: boolean;
+  /** Google SSO (google-sso-acl): enables the Account page link. */
+  sso?: boolean;
   document_export_api: boolean;
   document_import_api: boolean;
   knowledge_banks: boolean;
